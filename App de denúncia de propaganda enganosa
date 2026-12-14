@@ -1,0 +1,186 @@
+**Parte 1 de 3**
+
+```css
+    input[type="checkbox"], input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    textarea, select, input[type="text"] {
+      width: 100%;
+      padding: 11px;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-top: 6px;
+    }
+    .alerta {
+      background: #fff8e6;
+      border: 1px solid #f0c14b;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 0.93rem;
+    }
+    .sucesso {
+      background: #e8f8ef;
+      border: 1px solid #2ec27e;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 0.93rem;
+    }
+    .erro {
+      background: #fde8e8;
+      border: 1px solid #e53e3e;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 0.93rem;
+    }
+    /* Caixa especial Ata Notarial */
+    .caixa-ata {
+      background: #fff4e8;
+      border: 4px solid var(--laranja);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+    }
+    .caixa-ata h3 {
+      color: var(--laranja);
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+    /* Caixa especial Backup */
+    .caixa-backup {
+      background: #fde8e8;
+      border: 4px solid var(--vermelho);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+    }
+    .caixa-backup h3 {
+      color: var(--vermelho);
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+    .caixa-backup ol {
+      margin-left: 20px;
+      margin-top: 8px;
+    }
+    .caixa-backup li {
+      margin-bottom: 6px;
+    }
+    .historico-item {
+      border-left: 4px solid var(--azul);
+      background: #f0f6ff;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.9rem;
+    }
+    .preview-img {
+      max-width: 100%;
+      max-height: 160px;
+      border-radius: 8px;
+      margin-top: 8px;
+      border: 1px solid #ddd;
+    }
+    .pequeno { font-size: 0.84rem; color: #555; }
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      padding: 10px 14px;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+      display: flex;
+      gap: 8px;
+    }
+    footer .btn { margin: 0; padding: 13px; font-size: 0.95rem; }
+    .escondido { display: none !important; }
+    body.modo-tecnico .so-cidadao { display: none; }
+    body.modo-cidadao .so-tecnico { display: none; }
+  </style>
+</head>
+<body class="modo-cidadao">
+
+<header>
+  <h1>INFCIP Cidadão</h1>
+  <p>Defesa do Consumidor Digital – v3.1</p>
+  <div class="modos">
+    <button id="btnCidadao" class="ativo" onclick="trocarModo('cidadao')">Modo Cidadão</button>
+    <button id="btnTecnico" onclick="trocarModo('tecnico')">Modo Análise</button>
+  </div>
+</header>
+
+<div class="progresso" id="progresso">
+  <span class="ativo">1. Suspeito?</span>
+  <span>2. Registrar</span>
+  <span>3. Denunciar</span>
+  <span>4. Repetiu?</span>
+  <span>5. Relatório</span>
+</div>
+
+<main>
+  <!-- ETAPA 1 -->
+  <section id="tela1" class="tela ativa">
+    <div class="card">
+      <button class="btn btn-audio" onclick="falar('Você encontrou um anúncio que parece enganoso? Responda as perguntas abaixo. Não precisa saber de leis.')">
+        🔊 Ouvir orientações
+      </button>
+      <h2>Você encontrou uma propaganda suspeita?</h2>
+      <p class="so-cidadao">Responda com sinceridade. O aplicativo vai te ajudar a organizar as provas.</p>
+      <p class="so-tecnico">Avaliação preliminar de indícios de publicidade enganosa (CDC, art. 37).</p>
+
+      <div class="pergunta">
+        <label><input type="checkbox" id="q1"> Promete resultado milagroso ou “garantido”?</label>
+        <label><input type="checkbox" id="q2"> Fala em dinheiro fácil ou renda rápida?</label>
+        <label><input type="checkbox" id="q3"> Produto que pode fazer mal à saúde?</label>
+        <label><input type="checkbox" id="q4"> Informações que parecem falsas ou exageradas?</label>
+        <label><input type="checkbox" id="q5"> Pressiona para comprar “agora” ou “últimas unidades”?</label>
+      </div>
+      <button class="btn btn-principal" onclick="irPara(2)">Continuar</button>
+    </div>
+  </section>
+
+  <!-- ETAPA 2 -->
+  <section id="tela2" class="tela">
+    <div class="card">
+      <button class="btn btn-audio" onclick="falar('Agora vamos guardar a prova. Escolha a captura de tela do anúncio. Não edite a imagem. Quanto mais rápido você registrar, melhor.')">
+        🔊 Ouvir orientações
+      </button>
+      <h2>Registrar o anúncio</h2>
+      <p class="so-cidadao">
+        Escolha a <strong>captura de tela original</strong>.<br>
+        <strong>Não edite, não recorte e não coloque texto em cima da imagem.</strong><br>
+        Quanto mais rápido você fizer este registro, melhor.
+      </p>
+      <p class="so-tecnico">Armazenamento da evidência original no IndexedDB + SHA-256 do arquivo.</p>
+
+      <label class="btn btn-laranja" style="cursor:pointer;">
+        Escolher / Tirar captura de tela
+        <input type="file" id="inputImagem" accept="image/*" capture="environment" style="display:none" onchange="processarImagem(event, 'primeiro')">
+      </label>
+
+      <div id="previewArea" class="escondido">
+        <img id="previewImg" class="preview-img" alt="Prévia">
+        <div id="infoRegistro" class="sucesso"></div>
+      </div>
+
+      <label style="display:block; margin-top:14px;">Descreva o anúncio (opcional):</label>
+      <textarea id="descricao" rows="3" placeholder="Ex: Anúncio de emagrecimento que apareceu no YouTube..."></textarea>
+
+      <div class="alerta">
+        <strong>Sobre a data:</strong> A data e hora que o aplicativo registra é o momento em que você está fazendo este registro agora. Não é necessariamente a data em que o anúncio apareceu na sua tela. Por isso, registre o mais rápido possível.
+      </div>
+
+      <button class="btn btn-principal" onclick="salvarEAvancar()">Continuar</button>
+    </div>
+  </section>
+```
+
+**Fim da Parte 1 de 3**  
+(aguarde a Parte 2)
