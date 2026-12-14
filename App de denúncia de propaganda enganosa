@@ -1,4 +1,767 @@
-**Parte 1 de 3**
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>INFCIP Cidadão v3.1 – Defesa do Consumidor Digital</title>
+  <style>
+    :root {
+      --azul: #1a5fb4;
+      --azul-escuro: #0d3b7a;
+      --verde: #2ec27e;
+      --laranja: #e66100;
+      --vermelho: #c01c28;
+      --cinza: #f4f4f5;
+      --texto: #1c1c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--cinza);
+      color: var(--texto);
+      line-height: 1.45;
+      padding-bottom: 95px;
+    }
+    header {
+      background: var(--azul);
+      color: white;
+      padding: 14px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    header h1 { font-size: 1.2rem; font-weight: 700; }
+    header p { font-size: 0.8rem; opacity: 0.9; }
+    .modos {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .modos button {
+      border: 2px solid rgba(255,255,255,0.85);
+      background: transparent;
+      color: white;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .modos button.ativo {
+      background: white;
+      color: var(--azul);
+      font-weight: 600;
+    }
+    .progresso {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid #ddd;
+      font-size: 0.7rem;
+      padding: 8px 2px;
+    }
+    .progresso span {
+      flex: 1;
+      text-align: center;
+      opacity: 0.4;
+    }
+    .progresso span.ativo {
+      opacity: 1;
+      font-weight: 700;
+      color: var(--azul);
+    }
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+    .tela { display: none; }
+    .tela.ativa { display: block; }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    h2 {
+      font-size: 1.25rem;
+      color: var(--azul-escuro);
+      margin-bottom: 10px;
+    }
+    p { font-size: 1rem; margin-bottom: 10px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .btn-principal { background: var(--azul); color: white; }
+    .btn-secundario { background: #e4e4e7; color: #222; }
+    .btn-verde { background: var(--verde); color: white; }
+    .btn-laranja { background: var(--laranja); color: white; }
+    .btn-audio {
+      background: #eef4ff;
+      border: 2px solid var(--azul);
+      color: var(--azul);
+      font-size: 0.95rem;
+      padding: 11px;
+      margin-bottom: 14px;
+    }
+    .pergunta label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 11px;
+      background: #f7f7f7;
+      border-radius: 10px;
+      margin-bottom: 7px;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    input[type="checkbox"], input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    textarea, select, input[type="text"] {
+      width: 100%;
+      padding: 11px;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-top: 6px;
+    }
+    .alerta {
+      background: #fff8e6;
+      border: 1px solid #f0c14b;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 0.93rem;
+    }
+    .sucesso {
+      background: #e8f8ef;
+      border: 1px solid #2ec27e;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 0.93rem;
+    }
+    .erro {
+      background: #fde8e8;
+      border: 1px solid #e53e3e;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 0.93rem;
+    }
+    /* Caixa especial Ata Notarial */
+    .caixa-ata {
+      background: #fff4e8;
+      border: 4px solid var(--laranja);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+    }
+    .caixa-ata h3 {
+      color: var(--laranja);
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+    /* Caixa especial Backup */
+    .caixa-backup {
+      background: #fde8e8;
+      border: 4px solid var(--vermelho);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+    }
+    .caixa-backup h3 {
+      color: var(--vermelho);
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+    .caixa-backup ol {
+      margin-left: 20px;
+      margin-top: 8px;
+    }
+    .caixa-backup li {
+      margin-bottom: 6px;
+    }
+    .historico-item {
+      border-left: 4px solid var(--azul);
+      background: #f0f6ff;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.9rem;
+    }
+    .preview-img {
+      max-width: 100%;
+      max-height: 160px;
+      border-radius: 8px;
+      margin-top: 8px;
+      border: 1px solid #ddd;
+    }
+    .pequeno { font-size: 0.84rem; color: #555; }
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      padding: 10px 14px;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+      display: flex;
+      gap: 8px;
+    }
+    footer .btn { margin: 0; padding: 13px; font-size: 0.95rem; }
+    .escondido { display: none !important; }
+    body.modo-tecnico .so-cidadao { display: none; }
+    body.modo-cidadao .so-tecnico { display: none; }
+  </style>
+</head>
+<body class="modo-cidadao">
+
+<header>
+  <h1>INFCIP Cidadão</h1>
+  <p>Defesa do Consumidor Digital – v3.1</p>
+  <div class="modos">
+    <button id="btnCidadao" class="ativo" onclick="trocarModo('cidadao')">Modo Cidadão</button>
+    <button id="btnTecnico" onclick="trocarModo('tecnico')">Modo Análise</button>
+  </div>
+</header>
+
+<div class="progresso" id="progresso">
+  <span class="ativo">1. Suspeito?</span>
+  <span>2. Registrar</span>
+  <span>3. Denunciar</span>
+  <span>4. Repetiu?</span>
+  <span>5. Relatório</span>
+</div>
+
+<main>
+  <!-- ETAPA 1 -->
+  <section id="tela1" class="tela ativa">
+    <div class="card">
+      <button class="btn btn-audio" onclick="falar('Você encontrou um anúncio que parece enganoso? Responda as perguntas abaixo. Não precisa saber de leis.')">
+        🔊 Ouvir orientações
+      </button>
+      <h2>Você encontrou uma propaganda suspeita?</h2>
+      <p class="so-cidadao">Responda com sinceridade. O aplicativo vai te ajudar a organizar as provas.</p>
+      <p class="so-tecnico">Avaliação preliminar de indícios de publicidade enganosa (CDC, art. 37).</p>
+
+      <div class="pergunta">
+        <label><input type="checkbox" id="q1"> Promete resultado milagroso ou “garantido”?</label>
+        <label><input type="checkbox" id="q2"> Fala em dinheiro fácil ou renda rápida?</label>
+        <label><input type="checkbox" id="q3"> Produto que pode fazer mal à saúde?</label>
+        <label><input type="checkbox" id="q4"> Informações que parecem falsas ou exageradas?</label>
+        <label><input type="checkbox" id="q5"> Pressiona para comprar “agora” ou “últimas unidades”?</label>
+      </div>
+      <button class="btn btn-principal" onclick="irPara(2)">Continuar</button>
+    </div>
+  </section>
+
+  <!-- ETAPA 2 -->
+  <section id="tela2" class="tela">
+    <div class="card">
+      <button class="btn btn-audio" onclick="falar('Agora vamos guardar a prova. Escolha a captura de tela do anúncio. Não edite a imagem. Quanto mais rápido você registrar, melhor.')">
+        🔊 Ouvir orientações
+      </button>
+      <h2>Registrar o anúncio</h2>
+      <p class="so-cidadao">
+        Escolha a <strong>captura de tela original</strong>.<br>
+        <strong>Não edite, não recorte e não coloque texto em cima da imagem.</strong><br>
+        Quanto mais rápido você fizer este registro, melhor.
+      </p>
+      <p class="so-tecnico">Armazenamento da evidência original no IndexedDB + SHA-256 do arquivo.</p>
+
+      <label class="btn btn-laranja" style="cursor:pointer;">
+        Escolher / Tirar captura de tela
+        <input type="file" id="inputImagem" accept="image/*" capture="environment" style="display:none" onchange="processarImagem(event, 'primeiro')">
+      </label>
+
+      <div id="previewArea" class="escondido">
+        <img id="previewImg" class="preview-img" alt="Prévia">
+        <div id="infoRegistro" class="sucesso"></div>
+      </div>
+
+      <label style="display:block; margin-top:14px;">Descreva o anúncio (opcional):</label>
+      <textarea id="descricao" rows="3" placeholder="Ex: Anúncio de emagrecimento que apareceu no YouTube..."></textarea>
+
+      <div class="alerta">
+        <strong>Sobre a data:</strong> A data e hora que o aplicativo registra é o momento em que você está fazendo este registro agora. Não é necessariamente a data em que o anúncio apareceu na sua tela. Por isso, registre o mais rápido possível.
+      </div>
+
+      <button class="btn btn-principal" onclick="salvarEAvancar()">Continuar</button>
+    </div>
+  </section>
+
+  <!-- ETAPA 3 -->
+  <section id="tela3" class="tela">
+    <div class="card">
+      <button class="btn btn-audio" onclick="falar('Você já denunciou esse anúncio? Se sim, pode anexar a captura da confirmação e informar a plataforma.')">
+        🔊 Ouvir orientações
+      </button>
+      <h2>Denúncia na plataforma</h2>
+
+      <label>Você já denunciou este anúncio?</label>
+      <div style="margin:10px 0;">
+        <label><input type="radio" name="denunciou" value="sim" onchange="mostrarCamposDenuncia(true)"> Sim, já denunciei</label><br>
+        <label><input type="radio" name="denunciou" value="nao" checked onchange="mostrarCamposDenuncia(false)"> Ainda não denunciei</label>
+      </div>
+
+      <div id="camposDenuncia" class="escondido">
+        <label>Em qual plataforma?</label>
+        <select id="plataforma">
+          <option value="">Selecione...</option>
+          <option>YouTube</option>
+          <option>Instagram</option>
+          <option>Facebook</option>
+          <option>TikTok</option>
+          <option>Google</option>
+          <option>Outra</option>
+        </select>
+
+        <label style="margin-top:12px; display:block;">Data aproximada da denúncia (opcional):</label>
+        <input type="text" id="dataDenuncia" placeholder="Ex: 10/12/2026">
+
+        <label style="margin-top:12px; display:block;">Anexar captura da confirmação (recomendado):</label>
+        <input type="file" id="inputComprovante" accept="image/*" onchange="processarComprovante(event)">
+        <div id="previewComprovante" class="escondido">
+          <img id="imgComprovante" class="preview-img" alt="Comprovante">
+        </div>
+      </div>
+
+      <button class="btn btn-secundario" style="margin-top:14px;" onclick="document.getElementById('ajudaDenuncia').classList.toggle('escondido')">
+        Não sei como denunciar – me ensine
+      </button>
+      <div id="ajudaDenuncia" class="escondido alerta">
+        1. Toque nos três pontinhos (⋮) do anúncio<br>
+        2. Procure “Denunciar” ou “Reportar”<br>
+        3. Escolha o motivo mais próximo de “enganoso” ou “fraude”<br>
+        4. Tire uma captura da tela de confirmação, se aparecer
+      </div>
+
+      <button class="btn btn-principal" onclick="irPara(4)">Continuar</button>
+    </div>
+  </section>
+
+  <!-- ETAPA 4 -->
+  <section id="tela4" class="tela">
+    <div class="card">
+      <button class="btn btn-audio" onclick="falar('Se o anúncio apareceu de novo, registre a nova ocorrência com uma nova captura de tela.')">
+        🔊 Ouvir orientações
+      </button>
+      <h2>O anúncio apareceu novamente?</h2>
+      <p class="so-cidadao">Se o mesmo anúncio voltou a aparecer, registre novamente. Isso fortalece as provas.</p>
+
+      <label class="btn btn-laranja" style="cursor:pointer;">
+        Registrar nova ocorrência
+        <input type="file" id="inputRepeticao" accept="image/*" style="display:none" onchange="processarImagem(event, 'repeticao')">
+      </label>
+
+      <div id="listaHistorico" style="margin-top:16px;"></div>
+      <button class="btn btn-principal" onclick="irPara(5)">Gerar relatório</button>
+    </div>
+  </section>
+
+  <!-- ETAPA 5 -->
+  <section id="tela5" class="tela">
+    <div class="card">
+      <button class="btn btn-audio" onclick="falar('Aqui está o relatório. Leia com atenção as orientações sobre ata notarial e sobre como fazer cópia de segurança das provas.')">
+        🔊 Ouvir orientações
+      </button>
+      <h2>Relatório final</h2>
+      <div id="relatorio" class="pequeno" style="white-space:pre-wrap; background:#f8f8f8; padding:14px; border-radius:10px; max-height:260px; overflow:auto;"></div>
+
+      <button class="btn btn-verde" onclick="copiarRelatorio()">Copiar relatório</button>
+      <button class="btn btn-secundario" onclick="baixarRelatorio()">Baixar relatório (.txt)</button>
+      <button class="btn btn-secundario" onclick="exportarEvidencias()">Exportar imagens guardadas</button>
+
+      <!-- CAIXA ATA NOTARIAL -->
+      <div class="caixa-ata">
+        <h3>Ata Notarial – recomendação importante</h3>
+        <p><strong>O que é?</strong> É um documento feito em cartório que registra oficialmente o que apareceu na sua tela (o anúncio, a data e as capturas).</p>
+        <p><strong>Onde fazer?</strong> Em qualquer Cartório de Notas (tabelionato) da sua cidade.</p>
+        <p><strong>O que levar?</strong></p>
+        <ul style="margin-left:18px; margin-bottom:10px;">
+          <li>As capturas de tela originais (sem edição)</li>
+          <li>Este relatório do INFCIP</li>
+          <li>Documento de identidade</li>
+        </ul>
+        <p><strong>Por que ter pressa?</strong> Quanto mais tempo passa, mais difícil fica provar que o anúncio realmente existiu e estava ativo. Em casos de golpe ou risco à saúde, a ata notarial tem muito mais força do que apenas as capturas guardadas no celular.</p>
+      </div>
+
+      <!-- CAIXA BACKUP -->
+      <div class="caixa-backup">
+        <h3>Faça cópia de segurança agora</h3>
+        <p><strong>Atenção:</strong> As provas ficam guardadas somente neste aparelho. Se você limpar os dados do navegador ou desinstalar o aplicativo, <strong>a perda é irreversível</strong>.</p>
+        <p>Faça o seguinte:</p>
+        <ol>
+          <li>Toque no botão <strong>“Exportar imagens guardadas”</strong> acima</li>
+          <li>Salve as imagens na galeria do celular</li>
+          <li>Envie uma cópia para outro lugar seguro (e-mail, Google Drive, pen drive ou outro celular)</li>
+          <li>Guarde pelo menos <strong>duas cópias em lugares diferentes</strong></li>
+        </ol>
+      </div>
+
+      <div class="alerta">
+        <strong>Para quem enviar?</strong><br>
+        1. A própria plataforma (YouTube, Instagram etc.)<br>
+        2. Consumidor.gov.br<br>
+        3. Procon do seu estado<br>
+        4. Casos graves: Ministério Público ou delegacia de crimes cibernéticos
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="btn btn-secundario" onclick="voltar()">Voltar</button>
+  <button class="btn btn-principal" onclick="avancar()">Avançar</button>
+</footer>
+
+<script>
+  // ===================== Estado =====================
+  let etapaAtual = 1;
+  let registroTemporario = null;
+  let comprovanteTemporario = null;
+
+  // ===================== IndexedDB =====================
+  const DB_NAME = 'INFCIP_DB';
+  const DB_VERSION = 1;
+  let db = null;
+
+  function abrirDB() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains('evidencias')) {
+          database.createObjectStore('evidencias', { keyPath: 'id' });
+        }
+      };
+      request.onsuccess = (e) => {
+        db = e.target.result;
+        resolve(db);
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function salvarEvidencia(ev) {
+    await abrirDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('evidencias', 'readwrite');
+      tx.objectStore('evidencias').put(ev);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function listarEvidencias() {
+    await abrirDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('evidencias', 'readonly');
+      const req = tx.objectStore('evidencias').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  // ===================== Utilitários =====================
+  function trocarModo(modo) {
+    document.body.className = modo === 'cidadao' ? 'modo-cidadao' : 'modo-tecnico';
+    document.getElementById('btnCidadao').classList.toggle('ativo', modo === 'cidadao');
+    document.getElementById('btnTecnico').classList.toggle('ativo', modo === 'tecnico');
+  }
+
+  function falar(texto) {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'pt-BR';
+      u.rate = 0.92;
+      speechSynthesis.speak(u);
+    } else {
+      alert('Seu navegador não suporta leitura em voz alta.');
+    }
+  }
+
+  function atualizarProgresso() {
+    document.querySelectorAll('#progresso span').forEach((s, i) => {
+      s.classList.toggle('ativo', i + 1 === etapaAtual);
+    });
+  }
+
+  function irPara(n) {
+    document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+    document.getElementById('tela' + n).classList.add('ativa');
+    etapaAtual = n;
+    atualizarProgresso();
+    if (n === 4) renderHistorico();
+    if (n === 5) gerarRelatorio();
+    window.scrollTo(0, 0);
+  }
+
+  function voltar() { if (etapaAtual > 1) irPara(etapaAtual - 1); }
+  function avancar() { if (etapaAtual < 5) irPara(etapaAtual + 1); }
+
+  function mostrarCamposDenuncia(mostrar) {
+    document.getElementById('camposDenuncia').classList.toggle('escondido', !mostrar);
+  }
+
+  // ===================== SHA-256 =====================
+  async function calcularSHA256(file) {
+    try {
+      if (!window.isSecureContext) {
+        throw new Error('Contexto não seguro');
+      }
+      const buffer = await file.arrayBuffer();
+      const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
+  }
+
+  async function obterBateria() {
+    try {
+      if ('getBattery' in navigator) {
+        const bat = await navigator.getBattery();
+        return {
+          nivel: Math.round(bat.level * 100) + '%',
+          carregando: bat.charging ? 'sim' : 'não'
+        };
+      }
+    } catch (e) {}
+    return { nivel: 'não disponível', carregando: 'não disponível' };
+  }
+
+  // ===================== Processar imagem =====================
+  async function processarImagem(event, tipo) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const hash = await calcularSHA256(file);
+    const bateria = await obterBateria();
+    const agora = new Date();
+
+    const base64 = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+
+    registroTemporario = {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      tipo: tipo,
+      dataRegistro: agora.toLocaleString('pt-BR'),
+      iso: agora.toISOString(),
+      nomeArquivo: file.name,
+      tamanho: file.size,
+      tipoMime: file.type,
+      hashSHA256: hash,
+      bateria: bateria,
+      descricao: '',
+      imagemBase64: base64
+    };
+
+    document.getElementById('previewImg').src = base64;
+    document.getElementById('previewArea').classList.remove('escondido');
+
+    let msg = `<strong>Imagem recebida e preparada</strong><br>`;
+    msg += `Data do registro: ${registroTemporario.dataRegistro}<br>`;
+    msg += `Bateria: ${bateria.nivel} (carregando: ${bateria.carregando})<br>`;
+
+    if (hash) {
+      msg += `SHA-256: <span class="pequeno">${hash.substring(0, 24)}...</span><br>`;
+      msg += `<span class="pequeno">Código calculado diretamente do arquivo original.</span>`;
+      document.getElementById('infoRegistro').className = 'sucesso';
+    } else {
+      msg += `<strong>Não foi possível calcular o SHA-256</strong> (navegador sem suporte ou arquivo aberto diretamente).<br>`;
+      msg += `A imagem será guardada mesmo assim.`;
+      document.getElementById('infoRegistro').className = 'erro';
+    }
+    document.getElementById('infoRegistro').innerHTML = msg;
+
+    if (tipo === 'repeticao') {
+      registroTemporario.descricao = 'Nova ocorrência do anúncio';
+      await salvarEvidencia(registroTemporario);
+      registroTemporario = null;
+      renderHistorico();
+      alert('Nova ocorrência registrada com sucesso!');
+    }
+  }
+
+  async function processarComprovante(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const base64 = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+    comprovanteTemporario = {
+      nome: file.name,
+      base64: base64,
+      tamanho: file.size
+    };
+    document.getElementById('imgComprovante').src = base64;
+    document.getElementById('previewComprovante').classList.remove('escondido');
+  }
+
+  async function salvarEAvancar() {
+    if (!registroTemporario) {
+      alert('Escolha uma captura de tela antes de continuar.');
+      return;
+    }
+    registroTemporario.descricao = document.getElementById('descricao').value.trim() || '(sem descrição)';
+    await salvarEvidencia(registroTemporario);
+    registroTemporario = null;
+    irPara(3);
+  }
+
+  // ===================== Histórico =====================
+  async function renderHistorico() {
+    const lista = document.getElementById('listaHistorico');
+    const evidencias = await listarEvidencias();
+    if (evidencias.length === 0) {
+      lista.innerHTML = '<p class="pequeno">Nenhum registro ainda.</p>';
+      return;
+    }
+    evidencias.sort((a, b) => b.id - a.id);
+    let html = '';
+    evidencias.forEach(e => {
+      html += `
+        <div class="historico-item">
+          <strong>${e.tipo === 'primeiro' ? 'Primeiro registro' : 'Ocorrência posterior'}</strong><br>
+          ${e.dataRegistro}<br>
+          <span class="pequeno">
+            ${e.hashSHA256 ? 'SHA-256: ' + e.hashSHA256.substring(0, 16) + '...' : 'Hash não calculado'}
+            | Bateria: ${e.bateria.nivel}
+          </span>
+        </div>`;
+    });
+    lista.innerHTML = html;
+  }
+
+  // ===================== Relatório =====================
+  async function gerarRelatorio() {
+    const evidencias = await listarEvidencias();
+    const checks = [];
+    if (document.getElementById('q1').checked) checks.push('Promete resultado milagroso ou “garantido”');
+    if (document.getElementById('q2').checked) checks.push('Fala em dinheiro fácil ou renda rápida');
+    if (document.getElementById('q3').checked) checks.push('Produto que pode oferecer risco à saúde');
+    if (document.getElementById('q4').checked) checks.push('Informações que parecem falsas ou exageradas');
+    if (document.getElementById('q5').checked) checks.push('Pressão para compra imediata');
+
+    const denunciou = document.querySelector('input[name="denunciou"]:checked')?.value || 'nao';
+    const plataforma = document.getElementById('plataforma')?.value || '';
+    const dataDenuncia = document.getElementById('dataDenuncia')?.value || '';
+
+    let texto = `RELATÓRIO INFCIP CIDADÃO – DEFESA DO CONSUMIDOR DIGITAL\n`;
+    texto += `Versão do aplicativo: 3.1\n`;
+    texto += `Gerado em: ${new Date().toLocaleString('pt-BR')}\n\n`;
+
+    texto += `=== 1. FATOS DOCUMENTADOS (evidências guardadas) ===\n`;
+    if (evidencias.length === 0) {
+      texto += `Nenhuma imagem foi registrada neste aparelho.\n\n`;
+    } else {
+      evidencias.forEach((e, i) => {
+        texto += `Registro \( {i + 1} ( \){e.tipo}):\n`;
+        texto += `  Data/hora do registro no aplicativo: ${e.dataRegistro}\n`;
+        texto += `  Arquivo: \( {e.nomeArquivo} ( \){e.tamanho} bytes)\n`;
+        texto += `  SHA-256 da imagem: ${e.hashSHA256 || 'não calculado'}\n`;
+        texto += `  Bateria no momento do registro: ${e.bateria.nivel} (carregando: ${e.bateria.carregando})\n`;
+        texto += `  Descrição fornecida: ${e.descricao}\n\n`;
+      });
+    }
+
+    texto += `=== 2. DECLARAÇÕES DO CIDADÃO ===\n`;
+    texto += `Situação da denúncia na plataforma: ${denunciou === 'sim' ? 'Já denunciou' : 'Ainda não denunciou'}\n`;
+    if (denunciou === 'sim') {
+      texto += `Plataforma informada: ${plataforma || 'não informada'}\n`;
+      texto += `Data aproximada da denúncia: ${dataDenuncia || 'não informada'}\n`;
+      texto += `Comprovante anexado: ${comprovanteTemporario ? 'sim' : 'não'}\n`;
+    }
+    texto += `\n`;
+
+    texto += `=== 3. INDÍCIOS APONTADOS PELO CIDADÃO ===\n`;
+    if (checks.length > 0) {
+      checks.forEach(c => { texto += `• ${c}\n`; });
+    } else {
+      texto += `• Nenhum indício foi marcado\n`;
+    }
+    texto += `\n`;
+
+    texto += `=== 4. OBSERVAÇÕES E LIMITAÇÕES ===\n`;
+    texto += `• A data e hora registradas referem-se ao momento em que o cidadão fez o registro neste aplicativo.\n`;
+    texto += `• O código SHA-256 permite verificar se o arquivo de imagem é o mesmo que foi registrado. Ele não comprova sozinho a autenticidade do anúncio nem a data em que ele foi exibido.\n`;
+    texto += `• As imagens originais ficam armazenadas apenas neste aparelho.\n`;
+    texto += `• Este relatório reúne indícios organizados pelo próprio usuário e não substitui ata notarial ou perícia.\n\n`;
+
+    texto += `=== 5. ORIENTAÇÃO DE ENCAMINHAMENTO ===\n`;
+    texto += `1. Denuncie (ou denuncie novamente) na própria plataforma.\n`;
+    texto += `2. Registre reclamação em https://www.consumidor.gov.br\n`;
+    texto += `3. Procure o Procon do seu estado.\n`;
+    texto += `4. Em casos de golpe ou risco à saúde: considere fazer uma ata notarial em cartório e procure o Ministério Público ou delegacia especializada.\n\n`;
+    texto += `— Fim do relatório INFCIP Cidadão —`;
+
+    document.getElementById('relatorio').textContent = texto;
+  }
+
+  function copiarRelatorio() {
+    const t = document.getElementById('relatorio').textContent;
+    navigator.clipboard.writeText(t).then(() => alert('Relatório copiado!'));
+  }
+
+  function baixarRelatorio() {
+    const t = document.getElementById('relatorio').textContent;
+    const blob = new Blob([t], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `relatorio-infcip-${Date.now()}.txt`;
+    a.click();
+  }
+
+  async function exportarEvidencias() {
+    const evidencias = await listarEvidencias();
+    if (evidencias.length === 0) {
+      alert('Nenhuma imagem guardada para exportar.');
+      return;
+    }
+    for (const e of evidencias) {
+      if (e.imagemBase64) {
+        const a = document.createElement('a');
+        a.href = e.imagemBase64;
+        a.download = `infcip-\( {e.tipo}- \){e.id}.jpg`;
+        a.click();
+        await new Promise(r => setTimeout(r, 400));
+      }
+    }
+    alert('As imagens foram baixadas. Verifique a pasta de downloads e faça cópias em outro lugar seguro.');
+  }
+
+  // Inicialização
+  abrirDB().then(() => {
+    atualizarProgresso();
+  });
+</script>
+</body>
+</html>**Parte 1 de 3**
 
 ```css
     input[type="checkbox"], input[type="radio"] {
